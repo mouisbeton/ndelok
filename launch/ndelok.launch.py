@@ -2,6 +2,7 @@
 
 import os
 
+from ament_index_python.packages import get_package_prefix
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -10,14 +11,16 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     """Return the launch description."""
+    # <workspace>/install/ndelok -> <workspace>/sim
+    inventory_file = os.path.realpath(os.path.join(
+        get_package_prefix('ndelok'), '..', '..', 'sim', 'config', 'inventory.yaml'))
     args = [
         DeclareLaunchArgument('image_topic', default_value='/oakd/rgb/image_raw'),
         DeclareLaunchArgument('camera_info_topic',
                               default_value='/oakd/rgb/camera_info'),
         DeclareLaunchArgument(
             'inventory_file',
-            default_value=os.path.expanduser(
-                '~/fp_copter/sim/config/inventory.yaml')),
+            default_value=inventory_file),
         DeclareLaunchArgument('min_sightings', default_value='5'),
         DeclareLaunchArgument('report_file', default_value=''),
         DeclareLaunchArgument('use_sim_time', default_value='true'),
